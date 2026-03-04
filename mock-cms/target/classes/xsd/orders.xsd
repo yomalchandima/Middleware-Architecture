@@ -1,0 +1,28 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://swiftlogistics.com/cms"
+           targetNamespace="http://swiftlogistics.com/cms" elementFormDefault="qualified">
+
+    <xs:element name="submitOrderRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="orderId" type="xs:string"/>
+                <xs:element name="clientName" type="xs:string"/>
+                <xs:element name="clientEmail" type="xs:string"/>
+                <xs:element name="deliveryAddress" type="xs:string"/>
+                <xs:element name="packageCount" type="xs:int"/>
+                <xs:element name="totalWeight" type="xs:double"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:element name="submitOrderResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="cmsReferenceId" type="xs:string"/>
+                <xs:element name="status" type="xs:string"/>
+                <xs:element name="message" type="xs:string"/>
+                <xs:element name="timestamp" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>

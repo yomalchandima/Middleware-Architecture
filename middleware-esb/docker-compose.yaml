@@ -1,0 +1,60 @@
+version: "3.9"
+
+# SwiftLogistics — Local Development Infrastructure
+# Starts: RabbitMQ (message broker) + PostgreSQL (persistence)
+#
+# Run with:
+#   docker compose up -d
+#
+# Ports:
+#   RabbitMQ AMQP    : 5672
+#   RabbitMQ UI      : http://localhost:15672  (guest / guest)
+#   PostgreSQL       : 5432  (swiftlogistics / swift123)
+
+services:
+
+  # ─────────────────────────────────────────
+  # RabbitMQ Message Broker
+  # ─────────────────────────────────────────
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: swift-rabbitmq
+    ports:
+      - "5672:5672"     # AMQP protocol port
+      - "15672:15672"   # Management web UI
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────
+  # PostgreSQL Database
+  # ─────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: swift-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: swiftlogistics
+      POSTGRES_USER: swiftlogistics
+      POSTGRES_PASSWORD: swift123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U swiftlogistics"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  rabbitmq_data:
+  postgres_data:

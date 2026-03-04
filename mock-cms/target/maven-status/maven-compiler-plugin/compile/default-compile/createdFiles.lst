@@ -1,0 +1,7 @@
+com\swiftlogistics\cms\package-info.class
+com\swiftlogistics\cms\endpoint\OrderEndpoint.class
+com\swiftlogistics\cms\MockCmsApplication.class
+com\swiftlogistics\cms\SubmitOrderRequest.class
+com\swiftlogistics\cms\ObjectFactory.class
+com\swiftlogistics\cms\SubmitOrderResponse.class
+com\swiftlogistics\cms\config\WebServiceConfig.class

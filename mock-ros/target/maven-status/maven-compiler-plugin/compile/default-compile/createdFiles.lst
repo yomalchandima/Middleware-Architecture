@@ -1,0 +1,5 @@
+com\swiftlogistics\ros\MockRosApplication.class
+com\swiftlogistics\ros\controller\RouteController.class
+com\swiftlogistics\ros\model\RouteRequest.class
+com\swiftlogistics\ros\model\RouteResponse$RouteStop.class
+com\swiftlogistics\ros\model\RouteResponse.class
