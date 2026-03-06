@@ -13,39 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-/**
- * ╔══════════════════════════════════════════════════════════════════╗
- * ║ APACHE CAMEL — MAIN ORDER PROCESSING ROUTE ║
- * ╚══════════════════════════════════════════════════════════════════╝
- *
- * This route is the CORE of the SwiftLogistics ESB.
- * It orchestrates the entire order submission flow:
- *
- * [Client Portal]
- * │ POST /api/orders (JSON)
- * ▼
- * [REST DSL] ──► direct:processOrder
- * │
- * ├── 1. Transform JSON → SOAP/XML → Call Mock CMS (port 8081)
- * │ Extract cmsReferenceId from XML response
- * │
- * ├── 2. Transform JSON → REST/JSON → Call Mock ROS (port 8082)
- * │ Extract routeId from JSON response
- * │
- * ├── 3. Transform JSON → TCP command → Call Mock WMS (port 8089)
- * │ Extract wmsTrackingId from TCP response
- * │
- * ├── 4. Persist Order + TrackingEvent to PostgreSQL
- * │
- * └── 5. Publish status message to RabbitMQ tracking.exchange
- * │
- * ▼
- * [WebSocket Broadcaster] ──► /topic/tracking (real-time UI)
- *
- * ERROR HANDLING:
- * - onException catches failures and triggers compensating logic
- * - Failed messages go to the Dead Letter Queue (tracking.dlq) in RabbitMQ
- */
+
 @Component
 public class OrderRoute extends RouteBuilder {
 
@@ -82,9 +50,6 @@ public class OrderRoute extends RouteBuilder {
         @Override
         public void configure() throws Exception {
 
-                // ════════════════════════════════════════════════════════════
-                // ERROR HANDLING — Compensating Transaction (Saga Pattern)
-                // ════════════════════════════════════════════════════════════
                 onException(Exception.class)
                                 .maximumRedeliveries(3)
                                 .redeliveryDelay(2000)
@@ -131,9 +96,7 @@ public class OrderRoute extends RouteBuilder {
                                                         org.apache.camel.Exchange.HTTP_RESPONSE_CODE, 500);
                                 });
 
-                // ════════════════════════════════════════════════════════════
-                // REST DSL — Expose POST /api/orders to the Client Portal
-                // ════════════════════════════════════════════════════════════
+               
                 restConfiguration()
                                 .component("platform-http")
                                 .bindingMode(RestBindingMode.json)
@@ -144,9 +107,7 @@ public class OrderRoute extends RouteBuilder {
                                 .corsHeaderProperty("Access-Control-Allow-Headers",
                                                 "Origin, Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers");
 
-                // ════════════════════════════════════════════════════════════
-                // MAIN FLOW: direct:processOrder
-                // ════════════════════════════════════════════════════════════
+               
                 from("direct:processOrder")
                                 .routeId("order-processing-route")
                                 .log("[ESB] ============================================================")
@@ -217,9 +178,7 @@ public class OrderRoute extends RouteBuilder {
                                 .log("[ESB] ✅ Order ${exchangeProperty.orderId} fully processed!")
                                 .log("[ESB] ============================================================");
 
-                // ════════════════════════════════════════════════════════════
-                // STATUS QUERY: direct:getOrderStatus
-                // ════════════════════════════════════════════════════════════
+                
                 from("direct:getOrderStatus")
                                 .routeId("order-status-route")
                                 .log("[ESB] Status query for orderId: ${header.orderId}")
